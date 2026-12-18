@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>غدير — Eiffel Cyber</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(251, 191, 36, 0.16), transparent 46%),
+        radial-gradient(circle at 50% 62%, rgba(56, 189, 248, 0.16), transparent 58%),
+        linear-gradient(180deg, #040713 0%, #091126 52%, #03050c 100%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    canvas {
+      position: fixed; inset: 0;
+      width: 100vw; height: 100vh;
+      display: block; z-index: 1;
+    }
+
+    .petals {
+      position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 12;
+      opacity: 0; transition: opacity 0.8s ease;
+    }
+    .petals.show { opacity: 1; }
+    .petal {
+      position: absolute; top: -32px; font-size: 14px;
+      filter: hue-rotate(190deg) saturate(1.9) brightness(1.18);
+      will-change: transform;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0% { transform: translate3d(0, -8vh, 0) rotate(0deg); }
+      100% { transform: translate3d(-18px, 110vh, 0) rotate(260deg); }
+    }
+
+    .wrap {
+      position: relative; z-index: 10;
+      height: 100%; width: 100%;
+      padding: 14px 14px 18px;
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+      pointer-events: none;
+    }
+
+    .top-sig {
+      direction: ltr;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 9.5px; font-weight: 800; color: #fde68a;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(7, 12, 28, 0.72);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      backdrop-filter: blur(8px);
+      max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .card {
+      width: 100%; max-width: 410px;
+      padding: 18px 16px 20px; border-radius: 26px;
+      text-align: center;
+      background: linear-gradient(165deg, rgba(9, 15, 34, 0.44), rgba(4, 7, 18, 0.62));
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      box-shadow: 0 20px 52px rgba(0, 0, 0, 0.55), 0 0 38px rgba(125, 211, 252, 0.14);
+      backdrop-filter: blur(4px);
+      pointer-events: auto;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .card.hidden {
+      opacity: 0; transform: scale(0.95); pointer-events: none;
+    }
+
+    .name {
+      font-size: 26px; font-weight: 900; letter-spacing: 0.6px;
+      background: linear-gradient(135deg, #fffbeb 0%, #fde68a 48%, #7dd3fc 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .wish {
+      font-size: 18.5px; font-weight: 800; line-height: 1.78;
+      color: #f8fafc;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+    }
+
+    .line {
+      width: 84px; height: 1px; margin: 12px auto 10px;
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.8), transparent);
+    }
+
+    .sender {
+      font-size: 12.5px; font-weight: 800; color: #fde68a;
+    }
+
+    .granted {
+      margin-top: 10px; font-size: 15.5px; font-weight: 900; color: #7dd3fc;
+      text-shadow: 0 0 14px rgba(125, 211, 252, 0.55);
+      opacity: 0; transform: translateY(6px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .granted.show { opacity: 1; transform: translateY(0); }
+
+    .actions {
+      margin-top: 14px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+    }
+    .btn {
+      font-size: 12.5px; font-weight: 900;
+      padding: 9px 20px; border-radius: 14px;
+      color: #fffbeb; background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.62);
+      cursor: pointer;
+    }
+    .btn.ghost {
+      color: #e0f2fe; background: rgba(15, 23, 42, 0.55);
+      border-color: rgba(125, 211, 252, 0.45);
+    }
+    .btn:active { transform: scale(0.96); }
+
+    .peek-chip {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      z-index: 20;
+      font-size: 12px; font-weight: 900;
+      padding: 8px 18px; border-radius: 999px;
+      color: #fffbeb; background: rgba(9, 15, 34, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.6);
+      cursor: pointer; display: none;
+    }
+    .peek-chip.show { display: inline-block; }
+
+    .foot {
+      font-family: ui-monospace, monospace;
+      font-size: 10px; color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="eiffel"></canvas>
+  <div class="petals" id="petals"></div>
+
+  <div class="wrap">
+    <div class="top-sig">programmer : Abas Mohammed / عباس محمد</div>
+
+    <div class="card" id="card">
+      <div class="name">غدير</div>
+      <div class="wish">
+        كل عام وانتِ بألف خير وان شاء الله تحقيق الاماني وعمر النسر يارب ونشوفج احلى خريجه
+      </div>
+      <div class="line"></div>
+      <div class="sender">مقدم الرسالة : عباس ابن شاه زنان</div>
+      <div class="granted" id="granted">إن شاء الله تكون متحققة يا بطلة</div>
+      <div class="actions">
+        <button class="btn" id="wishBtn">أمنية</button>
+        <button class="btn ghost" id="peekBtn">معاينة البرج</button>
+      </div>
+    </div>
+
+    <div class="foot">PARIS // CYBER // 8310</div>
+  </div>
+
+  <button class="peek-chip" id="showCardBtn">إظهار البطاقة</button>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("eiffel");
+      const ctx = canvas.getContext("2d");
+      const petals = document.getElementById("petals");
+      const granted = document.getElementById("granted");
+      const wishBtn = document.getElementById("wishBtn");
+      const peekBtn = document.getElementById("peekBtn");
+      const showCardBtn = document.getElementById("showCardBtn");
+      const card = document.getElementById("card");
+
+      let pHtml = "";
+      for (let i = 0; i < 20; i++) {
+        const left = (i * 5 + (i % 2) * 1.5) % 97;
+        const dur = 5.0 + (i % 4) * 1.0;
+        const delay = -(i * 0.5);
+        pHtml += `<span class="petal" style="left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s;">🌹</span>`;
+      }
+      petals.innerHTML = pHtml;
+
+      let wishBoost = 0;
+      wishBtn.addEventListener("click", () => {
+        granted.classList.add("show");
+        petals.classList.add("show");
+        wishBtn.textContent = "تمت الأمنية";
+        wishBoost = 1;
+      });
+
+      peekBtn.addEventListener("click", () => {
+        card.classList.add("hidden");
+        showCardBtn.classList.add("show");
+      });
+      showCardBtn.addEventListener("click", () => {
+        card.classList.remove("hidden");
+        showCardBtn.classList.remove("show");
+      });
+
+      let w = 0, h = 0, dpr = 1;
+      const stars = Array.from({ length: 65 }, (_, i) => ({
+        x: ((i * 73) % 100) / 100,
+        y: ((i * 41) % 68) / 100,
+        r: 0.7 + (i % 3) * 0.6,
+        ph: i * 0.8
+      }));
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth; h = window.innerHeight;
+        canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      function eiffelX(t, halfBase) {
+        const curved = Math.pow(1 - t, 1.55);
+        const waist = 1 - 0.22 * Math.exp(-Math.pow((t - 0.58) / 0.16, 2));
+        return halfBase * curved * waist;
+      }
+
+      function drawEiffel(now) {
+        const tSec = now / 1000;
+        wishBoost = Math.max(0, wishBoost - 0.004);
+        ctx.clearRect(0, 0, w, h);
+
+        for (const s of stars) {
+          const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(tSec * 2.2 + s.ph));
+          ctx.fillStyle = `rgba(224, 242, 254, ${a})`;
+          ctx.beginPath();
+          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const cx = w * 0.5;
+        const baseY = h * 0.94;
+        const towerH = Math.min(h * 0.78, 640);
+        const topY = baseY - towerH;
+        const halfBase = Math.min(w * 0.43, 170);
+
+        ctx.save();
+        const glowRadius = towerH * (0.55 + wishBoost * 0.25);
+        const glow = ctx.createRadialGradient(cx, baseY - towerH * 0.45, 10, cx, baseY - towerH * 0.45, glowRadius);
+        glow.addColorStop(0, `rgba(251, 191, 36, ${0.16 + wishBoost * 0.22})`);
+        glow.addColorStop(0.55, `rgba(56, 189, 248, ${0.09 + wishBoost * 0.16})`);
+        glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = "#fde68a";
+        ctx.lineWidth = 2.3;
+        ctx.shadowColor = "rgba(251, 191, 36, 0.65)";
+        ctx.shadowBlur = 12 + wishBoost * 10;
+
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          const steps = 48;
+          for (let i = 0; i <= steps; i++) {
+            const p = i / steps;
+            const x = cx + side * Math.max(2.2, eiffelX(p, halfBase));
+            const y = baseY - p * towerH;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+
+        const archH = towerH * 0.24;
+        const archHalf = halfBase * 0.48;
+        ctx.beginPath();
+        ctx.moveTo(cx - archHalf, baseY);
+        ctx.quadraticCurveTo(cx, baseY - archH * 1.45, cx + archHalf, baseY);
+        ctx.stroke();
+
+        const decks = [0.26, 0.56, 0.84];
+        for (const d of decks) {
+          const y = baseY - d * towerH;
+          const xSpan = Math.max(8, eiffelX(d, halfBase) * 1.18);
+          ctx.strokeStyle = "#7dd3fc";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(cx - xSpan, y);
+          ctx.lineTo(cx + xSpan, y);
+          ctx.stroke();
+        }
+
+        ctx.shadowBlur = 0;
+        const garlandLevels = [0.26, 0.41, 0.56, 0.70, 0.84];
+        garlandLevels.forEach((lvl, idx) => {
+          const y = baseY - lvl * towerH;
+          const span = Math.max(10, eiffelX(lvl, halfBase) * 1.14);
+          const sag = 8 + (idx % 2) * 4;
+
+          ctx.strokeStyle = "rgba(253, 230, 138, 0.45)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cx - span, y);
+          ctx.quadraticCurveTo(cx, y + sag, cx + span, y);
+          ctx.stroke();
+
+          const bulbs = 7;
+          for (let b = 0; b <= bulbs; b++) {
+            const tB = b / bulbs;
+            const bx = cx - span + tB * span * 2;
+            const by = y + Math.sin(tB * Math.PI) * sag;
+            const pulse = 0.45 + 0.55 * Math.sin(tSec * 4.5 + idx * 1.4 + b * 0.8);
+            const isCyan = (b + idx) % 3 === 0;
+            ctx.fillStyle = isCyan
+              ? `rgba(125, 211, 252, ${0.45 + pulse * 0.55})`
+              : `rgba(254, 240, 138, ${0.45 + pulse * 0.55})`;
+            ctx.beginPath();
+            ctx.arc(bx, by, 2.2 + wishBoost * 0.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        const starPulse = 0.75 + 0.25 * Math.sin(tSec * 3.5);
+        ctx.save();
+        ctx.translate(cx, topY - 14);
+        ctx.rotate(Math.sin(tSec * 1.2) * 0.12);
+        ctx.fillStyle = `rgba(253, 224, 71, ${starPulse})`;
+        ctx.shadowColor = "#fde047";
+        ctx.shadowBlur = 14 + wishBoost * 10;
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? 8.5 : 3.6;
+          const ang = (i * Math.PI) / 5 - Math.PI / 2;
+          const px = Math.cos(ang) * r;
+          const py = Math.sin(ang) * r;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = "rgba(253, 230, 138, 0.34)";
+        ctx.lineWidth = 0.9;
+        const rungs = 28;
+        for (let i = 1; i < rungs; i++) {
+          const p = i / rungs;
+          const y = baseY - p * towerH;
+          const xL = cx - Math.max(2.2, eiffelX(p, halfBase));
+          const xR = cx + Math.max(2.2, eiffelX(p, halfBase));
+          ctx.beginPath();
+          ctx.moveTo(xL, y); ctx.lineTo(xR, y);
+          ctx.stroke();
+
+          if (i < rungs - 1) {
+            const p2 = (i + 1) / rungs;
+            const y2 = baseY - p2 * towerH;
+            const xL2 = cx - Math.max(2.2, eiffelX(p2, halfBase));
+            const xR2 = cx + Math.max(2.2, eiffelX(p2, halfBase));
+            ctx.beginPath();
+            ctx.moveTo(xL, y); ctx.lineTo(xR2, y2);
+            ctx.moveTo(xR, y); ctx.lineTo(xL2, y2);
+            ctx.stroke();
+          }
+        }
+
+        const pulseP = (tSec * 0.28) % 1;
+        const pulseY = baseY - pulseP * towerH;
+        const pulseW = Math.max(6, eiffelX(pulseP, halfBase) * 1.35);
+        const pulseGrad = ctx.createLinearGradient(cx - pulseW, pulseY, cx + pulseW, pulseY);
+        pulseGrad.addColorStop(0, "transparent");
+        pulseGrad.addColorStop(0.5, "rgba(125, 211, 252, 0.95)");
+        pulseGrad.addColorStop(1, "transparent");
+        ctx.strokeStyle = pulseGrad;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx - pulseW, pulseY); ctx.lineTo(cx + pulseW, pulseY);
+        ctx.stroke();
+
+        const beaconA = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(tSec * 5));
+        ctx.fillStyle = `rgba(255, 251, 235, ${beaconA})`;
+        ctx.shadowColor = "#fde68a";
+        ctx.shadowBlur = 18 + wishBoost * 14;
+        ctx.beginPath();
+        ctx.arc(cx, topY - 12, 4.8 + wishBoost * 1.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+        requestAnimationFrame(drawEiffel);
+      }
+
+      requestAnimationFrame(drawEiffel);
+    })();
+  </script>
+</body>
+</html>
