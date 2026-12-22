@@ -28,8 +28,7 @@
     }
     .petals.show { opacity: 1; }
     .petal {
-      position: absolute; top: -32px; font-size: 14px;
-      filter: hue-rotate(190deg) saturate(1.9) brightness(1.18);
+      position: absolute; top: -32px; font-size: 15px;
       will-change: transform;
       animation: fall linear infinite;
     }
@@ -61,7 +60,7 @@
       width: 100%; max-width: 410px;
       padding: 18px 16px 20px; border-radius: 26px;
       text-align: center;
-      background: linear-gradient(165deg, rgba(9, 15, 34, 0.44), rgba(4, 7, 18, 0.62));
+      background: linear-gradient(165deg, rgba(9, 15, 34, 0.48), rgba(4, 7, 18, 0.66));
       border: 1px solid rgba(253, 230, 138, 0.35);
       box-shadow: 0 20px 52px rgba(0, 0, 0, 0.55), 0 0 38px rgba(125, 211, 252, 0.14);
       backdrop-filter: blur(4px);
@@ -72,6 +71,21 @@
       opacity: 0; transform: scale(0.95); pointer-events: none;
     }
 
+    .badges {
+      display: flex; justify-content: center; gap: 6px; flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .badge {
+      font-size: 10.5px; font-weight: 800;
+      padding: 3px 10px; border-radius: 999px;
+      color: #e0f2fe; background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+    }
+    .badge.gold {
+      color: #fef08a;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
     .name {
       font-size: 26px; font-weight: 900; letter-spacing: 0.6px;
       background: linear-gradient(135deg, #fffbeb 0%, #fde68a 48%, #7dd3fc 100%);
@@ -80,14 +94,14 @@
     }
 
     .wish {
-      font-size: 18.5px; font-weight: 800; line-height: 1.78;
+      font-size: 18px; font-weight: 800; line-height: 1.8;
       color: #f8fafc;
       text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
     }
 
     .line {
-      width: 84px; height: 1px; margin: 12px auto 10px;
-      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.8), transparent);
+      width: 96px; height: 1px; margin: 12px auto 10px;
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.85), rgba(125, 211, 252, 0.85), transparent);
     }
 
     .sender {
@@ -95,7 +109,7 @@
     }
 
     .granted {
-      margin-top: 10px; font-size: 15.5px; font-weight: 900; color: #7dd3fc;
+      margin-top: 10px; font-size: 15px; font-weight: 900; color: #7dd3fc;
       text-shadow: 0 0 14px rgba(125, 211, 252, 0.55);
       opacity: 0; transform: translateY(6px);
       transition: opacity 0.6s ease, transform 0.6s ease;
@@ -131,7 +145,7 @@
 
     .foot {
       font-family: ui-monospace, monospace;
-      font-size: 10px; color: #64748b;
+      font-size: 10px; color: #94a3b8;
     }
   </style>
 </head>
@@ -143,20 +157,24 @@
     <div class="top-sig">programmer : Abas Mohammed / عباس محمد</div>
 
     <div class="card" id="card">
+      <div class="badges">
+        <span class="badge">🩺 MED CORPS</span>
+        <span class="badge gold">⭐ RANK: DOCTOR</span>
+      </div>
       <div class="name">غدير</div>
       <div class="wish">
-        كل عام وانتِ بألف خير وان شاء الله تحقيق الاماني وعمر النسر يارب ونشوفج احلى خريجه
+        كل عام وطبيبتنه احلى واحلى يارب ان شاء الله عمر النسر وتكونين دائما بصحه وعافيه وتتحقق كل الاماني ونشوفج احلى عسكوري 😂😂
       </div>
       <div class="line"></div>
       <div class="sender">مقدم الرسالة : عباس ابن شاه زنان</div>
-      <div class="granted" id="granted">إن شاء الله تكون متحققة يا بطلة</div>
+      <div class="granted" id="granted">تقرير الحالة: جاهزة للقيادة والطبابة بامتياز ⭐🩺</div>
       <div class="actions">
         <button class="btn" id="wishBtn">أمنية</button>
         <button class="btn ghost" id="peekBtn">معاينة البرج</button>
       </div>
     </div>
 
-    <div class="foot">PARIS // CYBER // 8310</div>
+    <div class="foot">MEDICAL // TACTICAL // PARIS 8310</div>
   </div>
 
   <button class="peek-chip" id="showCardBtn">إظهار البطاقة</button>
@@ -172,12 +190,14 @@
       const showCardBtn = document.getElementById("showCardBtn");
       const card = document.getElementById("card");
 
+      const icons = ["🩺", "⭐", "🌹", "🎖️"];
       let pHtml = "";
       for (let i = 0; i < 20; i++) {
         const left = (i * 5 + (i % 2) * 1.5) % 97;
         const dur = 5.0 + (i % 4) * 1.0;
         const delay = -(i * 0.5);
-        pHtml += `<span class="petal" style="left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s;">🌹</span>`;
+        const icon = icons[i % icons.length];
+        pHtml += `<span class="petal" style="left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s;">${icon}</span>`;
       }
       petals.innerHTML = pHtml;
 
@@ -185,7 +205,7 @@
       wishBtn.addEventListener("click", () => {
         granted.classList.add("show");
         petals.classList.add("show");
-        wishBtn.textContent = "تمت الأمنية";
+        wishBtn.textContent = "تمت الترقية";
         wishBoost = 1;
       });
 
@@ -219,6 +239,33 @@
         const curved = Math.pow(1 - t, 1.55);
         const waist = 1 - 0.22 * Math.exp(-Math.pow((t - 0.58) / 0.16, 2));
         return halfBase * curved * waist;
+      }
+
+      function drawMedCross(x, y, size, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.strokeStyle = `rgba(125, 211, 252, ${alpha})`;
+        ctx.fillStyle = `rgba(248, 250, 252, ${alpha * 0.9})`;
+        ctx.lineWidth = 1.6;
+        const arm = size * 0.34;
+        ctx.beginPath();
+        ctx.roundRect(-arm, -size, arm * 2, size * 2, 2);
+        ctx.roundRect(-size, -arm, size * 2, arm * 2, 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawChevron(x, y, span, alpha) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(253, 224, 71, ${alpha})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(x - span, y + 6);
+        ctx.lineTo(x, y - 4);
+        ctx.lineTo(x + span, y + 6);
+        ctx.stroke();
+        ctx.restore();
       }
 
       function drawEiffel(now) {
@@ -284,6 +331,11 @@
           ctx.lineTo(cx + xSpan, y);
           ctx.stroke();
         }
+
+        // شارة طبية صغيرة فوق القوس ورتب عسكرية خفيفة
+        drawMedCross(cx, baseY - archH * 0.85, 7.5, 0.72 + wishBoost * 0.25);
+        drawChevron(cx, baseY - towerH * 0.36, 18, 0.55 + wishBoost * 0.35);
+        drawChevron(cx, baseY - towerH * 0.41, 18, 0.45 + wishBoost * 0.35);
 
         ctx.shadowBlur = 0;
         const garlandLevels = [0.26, 0.41, 0.56, 0.70, 0.84];
